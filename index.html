@@ -1,0 +1,778 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+  <title>Telegram Mass Reporting Simulator | Educational Demo</title>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+      font-family: system-ui, 'Segoe UI', 'Inter', -apple-system, BlinkMacSystemFont, 'Roboto', sans-serif;
+    }
+
+    body {
+      background: radial-gradient(circle at 10% 30%, #0b1426, #03060f);
+      min-height: 100vh;
+      padding: 2rem 1.5rem;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+    }
+
+    /* Main Card */
+    .sim-card {
+      max-width: 1400px;
+      width: 100%;
+      background: rgba(18, 25, 45, 0.85);
+      backdrop-filter: blur(12px);
+      border-radius: 2rem;
+      box-shadow: 0 20px 40px rgba(0, 0, 0, 0.5), 0 0 0 1px rgba(0, 255, 255, 0.1);
+      overflow: hidden;
+      transition: all 0.2s ease;
+    }
+
+    /* Header area */
+    .header {
+      background: linear-gradient(135deg, #1f2b48, #0f172a);
+      padding: 1.5rem 2rem;
+      border-bottom: 1px solid rgba(38, 165, 228, 0.4);
+    }
+
+    .header h1 {
+      font-size: 1.9rem;
+      font-weight: 700;
+      background: linear-gradient(135deg, #fff, #7bc5f5);
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+      letter-spacing: -0.3px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .header h1:before {
+      content: "⚠️";
+      font-size: 2rem;
+      background: none;
+      -webkit-background-clip: unset;
+      color: #facc15;
+    }
+
+    .disclaimer {
+      margin-top: 12px;
+      background: rgba(0, 0, 0, 0.5);
+      border-left: 4px solid #f97316;
+      padding: 0.7rem 1.2rem;
+      border-radius: 1rem;
+      font-size: 0.85rem;
+      color: #cbd5e6;
+    }
+
+    .disclaimer strong {
+      color: #ffb347;
+      font-weight: 600;
+    }
+
+    /* Two column layout */
+    .dashboard {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 1.8rem;
+      padding: 2rem;
+    }
+
+    .control-panel {
+      flex: 1.2;
+      min-width: 280px;
+      background: rgba(12, 18, 30, 0.7);
+      border-radius: 1.5rem;
+      padding: 1.5rem;
+      backdrop-filter: blur(4px);
+      border: 1px solid rgba(56, 189, 248, 0.2);
+    }
+
+    .stats-panel {
+      flex: 1;
+      min-width: 260px;
+      background: rgba(12, 18, 30, 0.7);
+      border-radius: 1.5rem;
+      padding: 1.5rem;
+      border: 1px solid rgba(56, 189, 248, 0.2);
+    }
+
+    /* Input groups */
+    .input-group {
+      margin-bottom: 1.4rem;
+    }
+
+    .input-group label {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-weight: 500;
+      font-size: 0.85rem;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      color: #9aa9c1;
+      margin-bottom: 8px;
+    }
+
+    input, select, textarea {
+      width: 100%;
+      background: #0f1422;
+      border: 1px solid #2d3a5e;
+      padding: 12px 14px;
+      border-radius: 1rem;
+      color: #f0f3fa;
+      font-size: 0.9rem;
+      transition: all 0.2s;
+    }
+
+    input:focus, select:focus, textarea:focus {
+      outline: none;
+      border-color: #2aa9e0;
+      box-shadow: 0 0 0 2px rgba(42, 169, 224, 0.3);
+    }
+
+    textarea {
+      resize: vertical;
+      min-height: 70px;
+    }
+
+    /* Slider + number combo */
+    .speed-control {
+      display: flex;
+      gap: 12px;
+      align-items: center;
+    }
+
+    .speed-control input[type="range"] {
+      flex: 2;
+      padding: 0;
+      background: #1e2a44;
+    }
+
+    .speed-control input[type="number"] {
+      flex: 1;
+      text-align: center;
+    }
+
+    /* Buttons */
+    .button-group {
+      display: flex;
+      gap: 12px;
+      flex-wrap: wrap;
+      margin: 1.8rem 0 0.8rem;
+    }
+
+    .btn {
+      border: none;
+      padding: 10px 20px;
+      border-radius: 2rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: 0.2s;
+      background: #1f2a48;
+      color: white;
+      font-size: 0.85rem;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .btn-primary {
+      background: linear-gradient(95deg, #1f6e8c, #2aa9e0);
+      box-shadow: 0 4px 10px rgba(0, 160, 255, 0.2);
+    }
+
+    .btn-primary:hover:not(:disabled) {
+      background: linear-gradient(95deg, #0f5c7a, #1f9bcf);
+      transform: scale(0.98);
+      box-shadow: 0 2px 6px rgba(0, 200, 255, 0.4);
+    }
+
+    .btn-danger {
+      background: #4a2c2f;
+      border: 1px solid #c95a5a;
+    }
+
+    .btn-danger:hover:not(:disabled) {
+      background: #6b2e2e;
+    }
+
+    .btn-warning {
+      background: #3e362e;
+      border: 1px solid #ffb347;
+    }
+
+    .btn-takedown {
+      background: #6a1e2c;
+      border: 1px solid #ff7b5c;
+      color: #ffe1d9;
+    }
+
+    .btn-takedown:hover {
+      background: #8f2a3a;
+      transform: scale(0.98);
+    }
+
+    .btn:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+      filter: grayscale(0.1);
+    }
+
+    /* Progress & counters */
+    .progress-section {
+      margin: 1.2rem 0;
+    }
+
+    .counter-box {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.9rem;
+      font-weight: 500;
+      margin-bottom: 8px;
+      color: #b9c7e0;
+    }
+
+    .progress-bar-bg {
+      width: 100%;
+      background: #1e293b;
+      border-radius: 20px;
+      height: 12px;
+      overflow: hidden;
+    }
+
+    .progress-fill {
+      width: 0%;
+      height: 100%;
+      background: linear-gradient(90deg, #26a5e4, #6cd4ff);
+      border-radius: 20px;
+      transition: width 0.1s linear;
+    }
+
+    .stat-badge {
+      background: #0b1020;
+      border-radius: 1rem;
+      padding: 1rem;
+      margin-top: 1rem;
+      text-align: center;
+      border: 1px solid #2a3858;
+    }
+
+    .stat-number {
+      font-size: 2rem;
+      font-weight: 800;
+      color: #5fc9ff;
+    }
+
+    /* Log console */
+    .log-area {
+      margin: 0 2rem 2rem 2rem;
+      background: #050a15cc;
+      border-radius: 1.5rem;
+      backdrop-filter: blur(4px);
+      border: 1px solid #2d3e60;
+    }
+
+    .log-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 1rem 1.5rem;
+      border-bottom: 1px solid #253653;
+    }
+
+    .log-header h3 {
+      font-size: 1.1rem;
+      color: #bfd9ff;
+    }
+
+    .log-container {
+      max-height: 280px;
+      overflow-y: auto;
+      padding: 0.8rem 1.2rem;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.8rem;
+    }
+
+    .log-entry {
+      padding: 6px 8px;
+      border-bottom: 1px solid #1e2a3e;
+      color: #bdd4ff;
+      font-family: monospace;
+      word-break: break-word;
+    }
+
+    .log-entry span.time {
+      color: #6c8bb8;
+      margin-right: 12px;
+    }
+
+    .log-entry.success {
+      border-left: 3px solid #2aa9e0;
+      background: #0e162310;
+    }
+
+    .clear-logs {
+      background: none;
+      border: 1px solid #3e5670;
+      padding: 6px 14px;
+      border-radius: 2rem;
+      color: #cee4ff;
+      cursor: pointer;
+      font-size: 0.7rem;
+    }
+
+    .footer-note {
+      text-align: center;
+      padding: 1rem 2rem;
+      font-size: 0.7rem;
+      color: #6d7c9e;
+      border-top: 1px solid rgba(56, 189, 248, 0.15);
+    }
+
+    ::-webkit-scrollbar {
+      width: 5px;
+    }
+
+    ::-webkit-scrollbar-track {
+      background: #0f1422;
+    }
+
+    ::-webkit-scrollbar-thumb {
+      background: #2a5478;
+      border-radius: 10px;
+    }
+  </style>
+</head>
+<body>
+
+<div class="sim-card">
+  <div class="header">
+    <h1>📡 TELEGRAM MASS REPORTING SIMULATOR</h1>
+    <div class="disclaimer">
+      <strong>⚠️ EDUCATIONAL SIMULATION ONLY</strong> — This tool does NOT connect to Telegram or send real reports.  
+      Any mass reporting against real users violates Telegram Terms of Service. Use this demo to understand automated reporting mechanics.
+    </div>
+  </div>
+
+  <div class="dashboard">
+    <!-- LEFT: CONTROL PANEL -->
+    <div class="control-panel">
+      <div class="input-group">
+        <label>🎯 TARGET (Username / ID / Phone)</label>
+        <input type="text" id="targetInput" placeholder="@victim_username or +123456789" value="@demo_channel">
+      </div>
+      <div class="input-group">
+        <label>📂 REPORT REASON</label>
+        <select id="reasonSelect">
+          <option value="Spam / bot behavior">🚫 Spam / bot behavior</option>
+          <option value="Harassment / bullying">💢 Harassment / bullying</option>
+          <option value="Violent content">🔪 Violent content</option>
+          <option value="Impersonation">🎭 Impersonation</option>
+          <option value="Copyright infringement">©️ Copyright infringement</option>
+          <option value="Child safety">🛡️ Child safety (simulated)</option>
+          <option value="Other violation">⚠️ Other violation</option>
+        </select>
+      </div>
+      <div class="input-group">
+        <label>📝 ADDITIONAL DETAILS (optional)</label>
+        <textarea id="extraDetails" placeholder="Simulated evidence / description ..."></textarea>
+      </div>
+      <div class="input-group">
+        <label>⚙️ NUMBER OF SIMULATED REPORTS</label>
+        <input type="number" id="totalReportsInput" min="1" max="2500" value="185" step="5">
+        <div style="font-size: 0.7rem; margin-top: 4px; color:#6f8ab3;">⚠️ Max 2500 reports (performance safe)</div>
+      </div>
+      <div class="input-group">
+        <label>⏱️ DELAY PER REPORT (ms) — Speed simulation</label>
+        <div class="speed-control">
+          <input type="range" id="delaySlider" min="20" max="400" value="85" step="5">
+          <input type="number" id="delayNumber" min="20" max="400" value="85" step="5">
+        </div>
+      </div>
+
+      <div class="button-group">
+        <button id="startBtn" class="btn btn-primary">▶ START MASS SIMULATION</button>
+        <button id="stopBtn" class="btn btn-danger" disabled>⏹️ STOP</button>
+        <button id="resetBtn" class="btn btn-warning">🔄 RESET</button>
+      </div>
+      
+      <!-- ADDED: Contact for takedown button -->
+      <div class="button-group" style="margin-top: 0.5rem;">
+        <button id="contactTakedownBtn" class="btn btn-takedown">📢 CONTACT FOR TAKEDOWN ( @lordozaihimself1 )</button>
+      </div>
+      <div style="font-size: 0.7rem; margin-top: 8px; color: #ffb770; text-align: center;">
+        ⚠️ This button opens a direct chat with @lordozaihimself1 on Telegram for legitimate takedown requests. No automated reports are sent.
+      </div>
+      
+      <div class="footer-note" style="padding: 0.8rem 0 0; background: none; border: none; text-align: left;">
+        💡 Each simulated report appears as if sent from a random "fake reporter account" — emphasizes mass effect.
+      </div>
+    </div>
+
+    <!-- RIGHT: STATS & PROGRESS -->
+    <div class="stats-panel">
+      <div class="progress-section">
+        <div class="counter-box">
+          <span>📨 SIMULATED REPORTS SENT</span>
+          <span><strong id="sentCountDisplay">0</strong> / <span id="totalReportsStatic">185</span></span>
+        </div>
+        <div class="progress-bar-bg">
+          <div class="progress-fill" id="progressFill"></div>
+        </div>
+      </div>
+
+      <div class="stat-badge">
+        <div style="font-size: 0.7rem; letter-spacing: 0.5px;">🚀 MASS REPORTS STATS</div>
+        <div class="stat-number" id="liveCounterStat">0</div>
+        <div style="font-size: 0.7rem;">Simulated reports delivered</div>
+        <div style="margin-top: 8px; font-size: 0.7rem; background:#0a0f1c; border-radius: 12px; padding: 5px;" id="simStatusText">⚪ Idle</div>
+      </div>
+      <div style="margin-top: 14px; font-size: 0.7rem; text-align: center; color:#6882aa;">
+        🔁 Each iteration mimics Telegram API response (fake)
+      </div>
+    </div>
+  </div>
+
+  <!-- LOG CONSOLE -->
+  <div class="log-area">
+    <div class="log-header">
+      <h3>📋 SIMULATION ACTIVITY LOG (real-time)</h3>
+      <button id="clearLogBtn" class="clear-logs">🗑️ CLEAR LOGS</button>
+    </div>
+    <div id="logContainer" class="log-container">
+      <div class="log-entry">⚡ Simulator ready — configure target/reports and start.</div>
+      <div class="log-entry">📢 This is a frontend demo, no real reporting occurs.</div>
+      <div class="log-entry">🔍 Use the red button below to contact @lordozaihimself1 for takedown requests.</div>
+    </div>
+  </div>
+  <div class="footer-note">
+    ⚠️ Telegram Mass Reporting Simulator — for educational & UI testing only. All actions are simulated locally. Not affiliated with Telegram.
+  </div>
+</div>
+
+<script>
+  // DOM elements
+  const targetInput = document.getElementById('targetInput');
+  const reasonSelect = document.getElementById('reasonSelect');
+  const extraDetails = document.getElementById('extraDetails');
+  const totalReportsInput = document.getElementById('totalReportsInput');
+  const delaySlider = document.getElementById('delaySlider');
+  const delayNumber = document.getElementById('delayNumber');
+  const startBtn = document.getElementById('startBtn');
+  const stopBtn = document.getElementById('stopBtn');
+  const resetBtn = document.getElementById('resetBtn');
+  const sentCountDisplay = document.getElementById('sentCountDisplay');
+  const totalReportsStatic = document.getElementById('totalReportsStatic');
+  const progressFill = document.getElementById('progressFill');
+  const liveCounterStat = document.getElementById('liveCounterStat');
+  const simStatusText = document.getElementById('simStatusText');
+  const logContainer = document.getElementById('clearLogBtn').parentElement.nextElementSibling; // log container div
+  const contactTakedownBtn = document.getElementById('contactTakedownBtn');
+
+  // sync delay
+  function syncDelay() {
+    const val = delaySlider.value;
+    delayNumber.value = val;
+  }
+  delaySlider.addEventListener('input', () => {
+    delayNumber.value = delaySlider.value;
+  });
+  delayNumber.addEventListener('input', () => {
+    let v = parseInt(delayNumber.value);
+    if (isNaN(v)) v = 85;
+    v = Math.min(400, Math.max(20, v));
+    delaySlider.value = v;
+    delayNumber.value = v;
+  });
+  
+  // Core state
+  let simulationActive = false;      // flag if running
+  let timeoutId = null;              // current setTimeout id
+  let currentSent = 0;              // reports already sent during current run
+  let totalReportsTarget = 185;      // snapshot at simulation start
+  let snapshotTarget = "";
+  let snapshotReason = "";
+  let snapshotExtra = "";
+  let snapshotDelayMs = 85;
+
+  // Helper: update UI counters & progress
+  function updateCountersUI() {
+    sentCountDisplay.innerText = currentSent;
+    liveCounterStat.innerText = currentSent;
+    const percent = totalReportsTarget === 0 ? 0 : (currentSent / totalReportsTarget) * 100;
+    progressFill.style.width = `${percent}%`;
+    if (totalReportsTarget > 0) {
+      totalReportsStatic.innerText = totalReportsTarget;
+    }
+  }
+
+  // Add log entry (with timestamp and realism)
+  function addLog(message, isError = false) {
+    const logDiv = document.createElement('div');
+    logDiv.className = 'log-entry success';
+    const time = new Date().toLocaleTimeString('en-US', { hour: '2-digit', minute:'2-digit', second:'2-digit' });
+    logDiv.innerHTML = `<span class="time">[${time}]</span> ${message}`;
+    if (isError) logDiv.style.borderLeftColor = "#f97316";
+    logContainer.appendChild(logDiv);
+    logDiv.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+    // limit log entries to keep performance, but keep last 400
+    while (logContainer.children.length > 480) {
+      logContainer.removeChild(logContainer.firstChild);
+    }
+  }
+
+  // clear logs but keep initial info
+  function clearLogs() {
+    logContainer.innerHTML = '';
+    addLog("🧹 Logs cleared. Ready for new mass reporting simulation.");
+    addLog("⚠️ All reports are locally simulated — no real Telegram impact.");
+    addLog("🔍 Use the red button to contact @lordozaihimself1 for takedown requests.");
+  }
+
+  // stop simulation (gracefully clear pending timeouts)
+  function stopSimulation(resetFlag = false) {
+    if (timeoutId) {
+      clearTimeout(timeoutId);
+      timeoutId = null;
+    }
+    if (simulationActive) {
+      simulationActive = false;
+      simStatusText.innerHTML = "⏸️ Stopped";
+      simStatusText.style.color = "#ffaa66";
+      addLog("🛑 Mass reporting simulation STOPPED by user.");
+    }
+    if (resetFlag) {
+      simulationActive = false;
+      if (timeoutId) clearTimeout(timeoutId);
+      timeoutId = null;
+    }
+    // update button states
+    startBtn.disabled = false;
+    stopBtn.disabled = true;
+  }
+
+  // full reset: stop simulation, reset counters and prepare fresh state
+  function hardReset() {
+    if (simulationActive) {
+      stopSimulation(true);
+    }
+    simulationActive = false;
+    if (timeoutId) {
+      clearTimeout(timeoutId);
+      timeoutId = null;
+    }
+    currentSent = 0;
+    // read current total from input for UI sync but don't overwrite snapshot yet
+    let freshTotal = parseInt(totalReportsInput.value);
+    if (isNaN(freshTotal) || freshTotal < 1) freshTotal = 100;
+    totalReportsTarget = freshTotal;
+    totalReportsStatic.innerText = totalReportsTarget;
+    updateCountersUI();
+    simStatusText.innerHTML = "🔄 Reset";
+    simStatusText.style.color = "#aaccff";
+    startBtn.disabled = false;
+    stopBtn.disabled = true;
+    addLog("🔄 Hard reset applied — simulation state cleared.");
+  }
+
+  // simulate a single report (called recursively)
+  function simulateReportStep() {
+    if (!simulationActive) return;
+    if (currentSent >= totalReportsTarget) {
+      // finished
+      simulationActive = false;
+      if (timeoutId) clearTimeout(timeoutId);
+      timeoutId = null;
+      simStatusText.innerHTML = "✅ COMPLETED";
+      simStatusText.style.color = "#6fef8a";
+      addLog(`🎉 SIMULATION FINISHED: ${totalReportsTarget} reports sent to [${snapshotTarget}]. (No real data)`);
+      startBtn.disabled = false;
+      stopBtn.disabled = true;
+      return;
+    }
+    
+    // generate fake mass-report details: random account alias
+    const fakeAccountId = `TG${Math.floor(Math.random() * 9000 + 1000)}_${Math.floor(Math.random() * 99)}`;
+    const reportNumber = currentSent + 1;
+    let reportMsg = `📨 [Report #${reportNumber}] → Target: ${snapshotTarget} | Reason: ${snapshotReason}`;
+    if (snapshotExtra.trim() !== "") {
+      reportMsg += ` | Details: "${snapshotExtra.substring(0, 50)}"`;
+    }
+    reportMsg += ` | Fake reporter: ${fakeAccountId} | Status: ✅ Simulated success (API mock)`;
+    
+    addLog(reportMsg);
+    
+    // increment counter
+    currentSent++;
+    updateCountersUI();
+    
+    // schedule next step if still active & not finished
+    if (simulationActive && currentSent < totalReportsTarget) {
+      timeoutId = setTimeout(() => {
+        simulateReportStep();
+      }, snapshotDelayMs);
+    } else if (currentSent >= totalReportsTarget) {
+      // final step already reached after increment, finalize
+      simulationActive = false;
+      timeoutId = null;
+      simStatusText.innerHTML = "✅ COMPLETED";
+      simStatusText.style.color = "#6fef8a";
+      addLog(`🏁 Mass reporting simulation completed :: ${totalReportsTarget} total fake reports.`);
+      startBtn.disabled = false;
+      stopBtn.disabled = true;
+    }
+  }
+
+  // start new simulation (full fresh start from zero)
+  function startSimulation() {
+    // if active, stop ongoing and reset everything before new simulation
+    if (simulationActive) {
+      stopSimulation(true);
+    }
+    // clear any pending timeouts
+    if (timeoutId) {
+      clearTimeout(timeoutId);
+      timeoutId = null;
+    }
+    
+    // fetch fresh values
+    let targetVal = targetInput.value.trim();
+    if (targetVal === "") {
+      addLog("❌ ERROR: Target cannot be empty. Set a valid username/ID.", true);
+      return;
+    }
+    let reasonVal = reasonSelect.value;
+    let extraVal = extraDetails.value;
+    let totalReportsRaw = parseInt(totalReportsInput.value);
+    if (isNaN(totalReportsRaw) || totalReportsRaw < 1) {
+      addLog("❌ Invalid total reports count (min 1).", true);
+      return;
+    }
+    let maxAllowed = 2500;
+    if (totalReportsRaw > maxAllowed) {
+      addLog(`⚠️ Reports capped to ${maxAllowed} for safety.`, true);
+      totalReportsRaw = maxAllowed;
+      totalReportsInput.value = maxAllowed;
+    }
+    let delayValue = parseInt(delaySlider.value);
+    if (isNaN(delayValue)) delayValue = 85;
+    delayValue = Math.min(400, Math.max(20, delayValue));
+    
+    // save snapshot for simulation
+    snapshotTarget = targetVal;
+    snapshotReason = reasonVal;
+    snapshotExtra = extraVal;
+    totalReportsTarget = totalReportsRaw;
+    snapshotDelayMs = delayValue;
+    
+    // reset counters & UI before start
+    currentSent = 0;
+    updateCountersUI();
+    totalReportsStatic.innerText = totalReportsTarget;
+    
+    // clear logs (optional but good for fresh experience)
+    // user may want cleared logs for a clean simulation — makes sense for mass report run.
+    clearLogs();
+    addLog(`🚀 INITIATING MASS REPORT SIMULATION → Target: ${snapshotTarget}`);
+    addLog(`📊 Total simulated reports: ${totalReportsTarget} | Reason: ${snapshotReason} | Delay: ${snapshotDelayMs}ms/report`);
+    addLog(`⚡ Each entry includes random fake reporter ID to emulate "mass reporting swarm". (No API calls)`);
+    
+    // enable simulation flag
+    simulationActive = true;
+    simStatusText.innerHTML = "⚡ SIMULATING MASS REPORTS...";
+    simStatusText.style.color = "#ffd966";
+    startBtn.disabled = true;
+    stopBtn.disabled = false;
+    
+    // start first step
+    timeoutId = setTimeout(() => {
+      simulateReportStep();
+    }, snapshotDelayMs);
+  }
+  
+  // Contact takedown handler: opens Telegram chat with @lordozaihimself1
+  function contactTakedown() {
+    const tgUrl = `https://t.me/lordozaihimself1`;
+    window.open(tgUrl, '_blank');
+    addLog(`📢 Opened Telegram contact for @lordozaihimself1 (takedown requests).`);
+  }
+  
+  // attach event listeners
+  startBtn.addEventListener('click', startSimulation);
+  stopBtn.addEventListener('click', () => {
+    if (simulationActive) {
+      stopSimulation(false);
+    }
+  });
+  resetBtn.addEventListener('click', () => {
+    if (simulationActive) stopSimulation(true);
+    hardReset();
+    // also reset extra form fields? keep values but reset counter
+    currentSent = 0;
+    let freshTotal = parseInt(totalReportsInput.value);
+    if (isNaN(freshTotal) || freshTotal < 1) freshTotal = 100;
+    totalReportsTarget = freshTotal;
+    updateCountersUI();
+    totalReportsStatic.innerText = totalReportsTarget;
+    simStatusText.innerHTML = "🟢 Reset ready";
+    simStatusText.style.color = "#aaccff";
+    startBtn.disabled = false;
+    stopBtn.disabled = true;
+    if (timeoutId) clearTimeout(timeoutId);
+    timeoutId = null;
+    simulationActive = false;
+    addLog("🧹 Hard reset applied — simulation state cleared.");
+  });
+  
+  document.getElementById('clearLogBtn').addEventListener('click', () => {
+    clearLogs();
+  });
+  
+  // Takedown button
+  contactTakedownBtn.addEventListener('click', contactTakedown);
+  
+  // update totalReportsStatic when input changes (only if not running)
+  totalReportsInput.addEventListener('input', function() {
+    if (!simulationActive) {
+      let val = parseInt(totalReportsInput.value);
+      if (isNaN(val)) val = 100;
+      if (val > 2500) val = 2500;
+      totalReportsTarget = val;
+      totalReportsStatic.innerText = val;
+      totalReportsInput.value = val;
+      // If no active simulation, also reflect on progress ( if currentSent 0)
+      if (currentSent === 0) {
+        updateCountersUI();
+      }
+    } else {
+      // while running, prevent modification effect in display but keep static consistency
+      totalReportsStatic.innerText = totalReportsTarget;
+    }
+  });
+  
+  // initial UI sync
+  (function init() {
+    let initTotal = parseInt(totalReportsInput.value);
+    if (isNaN(initTotal)) initTotal = 185;
+    totalReportsTarget = initTotal;
+    totalReportsStatic.innerText = initTotal;
+    currentSent = 0;
+    updateCountersUI();
+    syncDelay();
+    simStatusText.innerHTML = "⚪ Idle";
+    startBtn.disabled = false;
+    stopBtn.disabled = true;
+    // add initial log style
+    addLog("✅ Telegram Mass Reporting Simulator — ready. (Demo only)");
+    addLog("🔍 Use the red 'Contact for takedown' button to message @lordozaihimself1 if needed.");
+  })();
+</script>
+</body>
+</html>
